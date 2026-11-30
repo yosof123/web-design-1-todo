@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قائمة مهامي - الأسبوع 09</title>
+    <style>
+        :root {
+            --bg-page: #0f111a;
+            --bg-card: #181c28;
+            --bg-input: #22283a;
+            --bg-item: #1e2433;
+            --accent: #facc15;
+            --accent-hover: #eab308;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, Tahoma, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 32px 16px;
+        }
+
+        .todo-wrapper {
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .app-header h1 {
+            font-size: 2.2rem;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .app-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .todo-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.35);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .todo-input {
+            flex: 1;
+            padding: 13px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .todo-input:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-add {
+            padding: 13px 22px;
+            border: none;
+            border-radius: var(--radius);
+            background-color: var(--accent);
+            color: #111827;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-add:active {
+            transform: scale(0.97);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent);
+            color: #111827;
+            border-color: var(--accent);
+            font-weight: bold;
+        }
+
+        .btn-clear-completed {
+            padding: 7px 14px;
+            border-radius: var(--radius);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            background-color: rgba(239, 68, 68, 0.12);
+            color: #fca5a5;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-clear-completed:hover {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .todo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 150px;
+        }
+
+        .todo-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background-color: var(--bg-item);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px 14px;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .todo-item:hover {
+            transform: translateY(-1px);
+        }
+
+        .todo-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .todo-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .todo-text {
+            font-size: 1rem;
+            word-break: break-word;
+            transition: color 0.2s ease;
+        }
+
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .btn-delete {
+            border: none;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+            opacity: 0.65;
+        }
+
+        .card-footer-info {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        .site-footer {
+            text-align: center;
+            margin-top: 28px;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="todo-wrapper">
+        <header class="app-header">
+            <h1>قائمة مهامي</h1>
+            <p>كن منظّمًا ومنتجًا</p>
+        </header>
+
+        <main class="todo-card">
+            <form class="input-group" id="todoForm">
+                <input type="text" id="todoInput" class="todo-input" placeholder="ما المهمة التي تريد إنجازها؟" autocomplete="off">
+                <button type="submit" class="btn-add">إضافة</button>
+            </form>
+
+            <div class="toolbar">
+                <div class="filters" role="group" aria-label="تصفية المهام">
+                    <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+                    <button type="button" class="filter-btn" data-filter="active">النشطة</button>
+                    <button type="button" class="filter-btn" data-filter="completed">المكتملة</button>
+                </div>
+
+                <button type="button" class="btn-clear-completed" id="clearCompletedBtn">حذف المكتملة</button>
+            </div>
+
+            <ul class="todo-list" id="todoList"></ul>
+
+            <div class="card-footer-info">
+                <span id="remainingCount">المهام المتبقية: 0</span>
+                <span id="totalCount">الإجمالي: 0</span>
+            </div>
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        جامعة الأقصى — كلية الإدارة — تصميم وإدارة مواقع الإنترنت 1
+    </footer>
+
+    <script>
+        const todoForm = document.getElementById("todoForm");
+        const todoInput = document.getElementById("todoInput");
+        const todoList = document.getElementById("todoList");
+        const filterButtons = document.querySelectorAll(".filter-btn");
+        const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+        const remainingCountEl = document.getElementById("remainingCount");
+        const totalCountEl = document.getElementById("totalCount");
+
+        let tasks = [];
+        let currentFilter = "all";
+
+        function getFilteredTasks() {
+            if (currentFilter === "active") {
+                return tasks.filter((task) => !task.completed);
+            }
+            if (currentFilter === "completed") {
+                return tasks.filter((task) => task.completed);
+            }
+            return tasks;
+        }
+
+        function updateCounters() {
+            const remaining = tasks.filter((task) => !task.completed).length;
+            remainingCountEl.textContent = `المهام المتبقية: ${remaining}`;
+            totalCountEl.textContent = `الإجمالي: ${tasks.length}`;
+        }
+
+        function renderTasks() {
+            const visibleTasks = getFilteredTasks();
+            todoList.innerHTML = "";
+
+            if (visibleTasks.length === 0) {
+                const emptyLi = document.createElement("li");
+                emptyLi.className = "empty-state";
+                emptyLi.innerHTML = `
+                    <div class="empty-icon">☑</div>
+                    <p>${tasks.length === 0 ? "لا توجد مهام بعد. أضف مهمة من الأعلى!" : "لا توجد مهام مطابقة للتصفية الحالية."}</p>
+                `;
+                todoList.appendChild(emptyLi);
+            } else {
+                visibleTasks.forEach((task) => {
+                    const li = document.createElement("li");
+                    li.className = `todo-item ${task.completed ? "completed" : ""}`;
+                    li.dataset.id = task.id;
+
+                    const leftDiv = document.createElement("div");
+                    leftDiv.className = "todo-left";
+
+                    const checkbox = document.createElement("input");
+                    checkbox.type = "checkbox";
+                    checkbox.className = "todo-checkbox";
+                    checkbox.checked = task.completed;
+                    checkbox.setAttribute("aria-label", `تحديد المهمة: ${task.title}`);
+
+                    const span = document.createElement("span");
+                    span.className = "todo-text";
+                    span.textContent = task.title;
+
+                    const deleteBtn = document.createElement("button");
+                    deleteBtn.type = "button";
+                    deleteBtn.className = "btn-delete";
+                    deleteBtn.textContent = "حذف";
+                    deleteBtn.setAttribute("aria-label", `حذف المهمة: ${task.title}`);
+
+                    leftDiv.appendChild(checkbox);
+                    leftDiv.appendChild(span);
+                    li.appendChild(leftDiv);
+                    li.appendChild(deleteBtn);
+                    todoList.appendChild(li);
+                });
+            }
+
+            updateCounters();
+        }
+
+        function addTask(title) {
+            const trimmed = title.trim();
+            if (!trimmed) return;
+
+            tasks.unshift({
+                id: Date.now(),
+                title: trimmed,
+                completed: false
+            });
+
+            todoInput.value = "";
+            todoInput.focus();
+            renderTasks();
+        }
+
+        todoForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            addTask(todoInput.value);
+        });
+
+        todoList.addEventListener("change", (event) => {
+            if (!event.target.classList.contains("todo-checkbox")) return;
+            const itemEl = event.target.closest(".todo-item");
+            if (!itemEl) return;
+
+            const id = Number(itemEl.dataset.id);
+            tasks = tasks.map((task) =>
+                task.id === id ? { ...task, completed: event.target.checked } : task
+            );
+            renderTasks();
+        });
+
+        todoList.addEventListener("click", (event) => {
+            if (!event.target.classList.contains("btn-delete")) return;
+            const itemEl = event.target.closest(".todo-item");
+            if (!itemEl) return;
+
+            const id = Number(itemEl.dataset.id);
+            tasks = tasks.filter((task) => task.id !== id);
+            renderTasks();
+        });
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener("click", () => {
+                currentFilter = btn.dataset.filter;
+                filterButtons.forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                renderTasks();
+            });
+        });
+
+        clearCompletedBtn.addEventListener("click", () => {
+            tasks = tasks.filter((task) => !task.completed);
+            renderTasks();
+        });
+
+        renderTasks();
+    </script>
+</body>
+  </html>
+  

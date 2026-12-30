@@ -13,7 +13,6 @@
             --accent: #facc15;
             --accent-hover: #eab308;
             --danger: #ef4444;
-            --success: #22c55e;
             --text-main: #f1f5f9;
             --text-muted: #94a3b8;
             --border: rgba(255, 255, 255, 0.08);
@@ -75,6 +74,7 @@
 
         .todo-input {
             flex: 1;
+            min-width: 0;
             padding: 13px 16px;
             border-radius: var(--radius);
             border: 1px solid var(--border);
@@ -156,9 +156,14 @@
             transition: all 0.2s ease;
         }
 
-        .btn-clear-completed:hover {
+        .btn-clear-completed:hover:not(:disabled) {
             background-color: var(--danger);
             color: #ffffff;
+        }
+
+        .btn-clear-completed:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .todo-list {
@@ -282,7 +287,7 @@
                     <button type="button" class="filter-btn" data-filter="completed">المكتملة</button>
                 </div>
 
-                <button type="button" class="btn-clear-completed" id="clearCompletedBtn">حذف المكتملة</button>
+                <button type="button" class="btn-clear-completed" id="clearCompletedBtn" disabled>حذف المكتملة</button>
             </div>
 
             <ul class="todo-list" id="todoList"></ul>
@@ -299,6 +304,8 @@
     </footer>
 
     <script>
+        const STORAGE_KEY = "alaqsa_week09_tasks_v1";
+
         const todoForm = document.getElementById("todoForm");
         const todoInput = document.getElementById("todoInput");
         const todoList = document.getElementById("todoList");
@@ -307,7 +314,25 @@
         const remainingCountEl = document.getElementById("remainingCount");
         const totalCountEl = document.getElementById("totalCount");
 
-        let tasks = [];
+        function loadTasks() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            } catch {
+                // تجاهل خطأ التخزين في حال كان محظوراً
+            }
+        }
+
+        let tasks = loadTasks();
         let currentFilter = "all";
 
         function getFilteredTasks() {
@@ -321,9 +346,11 @@
         }
 
         function updateCounters() {
-            const remaining = tasks.filter((task) => !task.completed).length;
+            const completedCount = tasks.filter((task) => task.completed).length;
+            const remaining = tasks.length - completedCount;
             remainingCountEl.textContent = `المهام المتبقية: ${remaining}`;
             totalCountEl.textContent = `الإجمالي: ${tasks.length}`;
+            clearCompletedBtn.disabled = completedCount === 0;
         }
 
         function renderTasks() {
@@ -384,6 +411,7 @@
                 completed: false
             });
 
+            saveTasks();
             todoInput.value = "";
             todoInput.focus();
             renderTasks();
@@ -403,6 +431,7 @@
             tasks = tasks.map((task) =>
                 task.id === id ? { ...task, completed: event.target.checked } : task
             );
+            saveTasks();
             renderTasks();
         });
 
@@ -413,6 +442,7 @@
 
             const id = Number(itemEl.dataset.id);
             tasks = tasks.filter((task) => task.id !== id);
+            saveTasks();
             renderTasks();
         });
 
@@ -427,11 +457,11 @@
 
         clearCompletedBtn.addEventListener("click", () => {
             tasks = tasks.filter((task) => !task.completed);
+            saveTasks();
             renderTasks();
         });
 
         renderTasks();
     </script>
 </body>
-  </html>
-  
+</html>
